@@ -1,4 +1,5 @@
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Query, Req, UseGuards } from '@nestjs/common';
+import type { Request } from 'express';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
 import { SearchExercisesDto } from './dto/search-exercises.dto';
@@ -25,8 +26,11 @@ export class ExercisesController {
 
   @Get('lookup')
   @ApiOperation({ summary: 'Fichas de varios ejercicios por nombre, en una sola peticion.' })
-  lookup(@Query('name') name?: string | string[]) {
-    const names = Array.isArray(name) ? name : name ? [name] : [];
+  lookup(@Req() request: Request) {
+    // Express/qs converts repeated parameters into an object above 20 items.
+    // This endpoint accepts up to 50 flat `name=` values; parse that contract
+    // directly so real routines never pass an object into the name lookup.
+    const names = new URL(request.originalUrl, 'http://localhost').searchParams.getAll('name');
     return this.exercisesService.getManyByNames(names);
   }
 
