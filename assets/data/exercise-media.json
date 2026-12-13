@@ -10805,10 +10805,10 @@
     "sentadilla sin equipo": {
       "id": "featured:Sentadilla sin equipo",
       "name": "Sentadilla sin equipo",
-      "gifPath": "bodyweight-squat.gif",
-      "imagePath": "bodyweight-squat.png",
-      "attribution": "Demostración esquemática original · RankingUp",
-      "kind": "original"
+      "gifPath": "bodyweight-squat-recorded.gif",
+      "imagePath": "bodyweight-squat-recorded.png",
+      "attribution": "Danielflefil · CC BY-SA 4.0",
+      "kind": "recorded"
     },
     "puente con pasos de talones": {
       "id": "featured:Puente con pasos de talones",
@@ -10933,10 +10933,10 @@
     "press militar": {
       "id": "featured:Press Militar",
       "name": "Press Militar",
-      "gifPath": "standing-barbell-press.gif",
-      "imagePath": "standing-barbell-press.png",
-      "attribution": "Demostración esquemática original · RankingUp",
-      "kind": "original"
+      "gifPath": "standing-barbell-press-recorded.gif",
+      "imagePath": "standing-barbell-press-recorded.png",
+      "attribution": "FitnessScape · CC BY 3.0",
+      "kind": "recorded"
     },
     "curl de biceps": {
       "id": "0294",
@@ -10957,10 +10957,10 @@
     "plancha": {
       "id": "featured:Plancha",
       "name": "Plancha",
-      "gifPath": "forearm-plank.gif",
-      "imagePath": "forearm-plank.png",
-      "attribution": "Demostración esquemática original · RankingUp",
-      "kind": "original"
+      "gifPath": "forearm-plank-recorded.gif",
+      "imagePath": "forearm-plank-recorded.png",
+      "attribution": "William China y Bertha Smith · U.S. Army Central / DVIDS · Dominio público (EE. UU.)",
+      "kind": "recorded"
     },
     "zancadas": {
       "id": "3470",
@@ -10969,6 +10969,58 @@
       "imagePath": "images/3470-kMzUs9Y.jpg",
       "attribution": "© Gym visual — https://gymvisual.com/",
       "kind": "catalog"
+    }
+  },
+  "recordings": {
+    "hip thrust con barra": {
+      "author": "Renaissance Periodization",
+      "url": "https://www.youtube.com/watch?v=EF7jXP17DPE"
+    },
+    "remo con banda bajo los pies": {
+      "author": "Vive Health",
+      "url": "https://www.youtube.com/watch?v=vR9KcvzLqVo"
+    },
+    "curl de biceps con banda": {
+      "author": "PartnerMD",
+      "url": "https://www.youtube.com/watch?v=aoo5J1suYVQ"
+    },
+    "sentadilla sin equipo": {
+      "author": "Danielflefil",
+      "url": "https://commons.wikimedia.org/wiki/File:Bodyweight_Squats.gif",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "GIF reducido a 320 px y 12 fps"
+    },
+    "puente con pasos de talones": {
+      "author": "Revival Performance Physical Therapy",
+      "url": "https://www.youtube.com/watch?v=UsUlFa4op6s"
+    },
+    "angeles invertidos en el suelo": {
+      "author": "Paradiso CrossFit",
+      "url": "https://www.youtube.com/watch?v=Rwm7QgLllSA"
+    },
+    "curl de biceps con autorresistencia": {
+      "author": "Nutracheck",
+      "url": "https://www.youtube.com/watch?v=3LixnZr0YKo&t=9s"
+    },
+    "flexiones pica": {
+      "author": "National Academy of Sports Medicine",
+      "url": "https://www.youtube.com/watch?v=XckEEwa1BPI"
+    },
+    "press militar": {
+      "author": "FitnessScape",
+      "url": "https://commons.wikimedia.org/wiki/File:Shoulder_press_-_exercise_demonstration_video.webm",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "changes": "Extracto de 4,5 s convertido a GIF sin audio"
+    },
+    "plancha": {
+      "author": "William China y Bertha Smith · U.S. Army Central / DVIDS",
+      "url": "https://www.dvidshub.net/video/840093/acft-prep-plank",
+      "license": "Dominio público (EE. UU.)",
+      "licenseUrl": "https://www.dvidshub.net/about/copyright",
+      "changes": "Extracto de 3,1 s convertido a GIF sin audio",
+      "notice": "La aparición de material visual del Departamento de Guerra de EE. UU. no implica ni constituye su respaldo."
     }
   }
 }

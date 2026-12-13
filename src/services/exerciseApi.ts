@@ -3,7 +3,7 @@ import { rankingUpApiClient } from './rankingUpApiClient';
 import { catalogExerciseName, normalizeExerciseName } from '../constants/exerciseAliases';
 import offlineGuides from '../../assets/data/exercise-guides.json';
 import { appEnv } from '../config/env';
-import { mediaLinksForName } from './exerciseMediaSources';
+import { getExerciseMediaEntry, mediaLinksForName } from './exerciseMediaSources';
 
 const normalize = normalizeExerciseName;
 const detailCache = new Map<string, Exercise>();
@@ -26,7 +26,8 @@ const mergeDetails = (name: string, original?: CatalogExerciseDetail, alias?: Ca
   const local = findFeatured(name);
   const base = local ?? (original ? toExercise(original) : alias ? toExercise(alias) : undefined);
   if (!base) return undefined;
-  const media = alias?.gifUrl || alias?.thumbnailUrl ? alias : original;
+  const remoteMedia = alias?.gifUrl || alias?.thumbnailUrl ? alias : original;
+  const media = getExerciseMediaEntry(name)?.kind === 'recorded' ? undefined : remoteMedia;
   return { ...base, name,
     steps: local ? undefined : base.steps,
     gifUrl: media?.gifUrl ?? base.gifUrl, thumbnailUrl: media?.thumbnailUrl ?? base.thumbnailUrl,

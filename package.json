@@ -1,6 +1,6 @@
 {
   "name": "rankingup",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "packageManager": "pnpm@11.7.0",
   "engines": {
     "node": "22.x"

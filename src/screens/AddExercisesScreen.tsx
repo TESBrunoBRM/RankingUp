@@ -15,6 +15,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { ExerciseMedia } from '../components/ExerciseMedia';
+import { ExerciseDemonstration } from '../components/ExerciseDemonstration';
+import { getExerciseRecording } from '../services/exerciseMediaSources';
 import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
@@ -444,7 +446,9 @@ export default function AddExercisesScreen() {
                   {detail.targetLabel} • {detail.equipmentLabel}
                 </Text>
 
-                <View style={styles.gifBox}><ExerciseMedia name={detail.name} gifUrl={detail.gifUrl} thumbnailUrl={detail.thumbnailUrl} style={styles.gif} /></View>
+                <View style={styles.gifBox}>
+                  <ExerciseDemonstration name={detail.name} gifUrl={detail.gifUrl} thumbnailUrl={detail.thumbnailUrl} mediaStyle={styles.gif} />
+                </View>
 
                 <View style={styles.badgeRow}>
                   <View style={styles.badge}>
@@ -494,7 +498,7 @@ export default function AddExercisesScreen() {
                   <Button title="VOLVER" variant="outline" onPress={() => setDetail(null)} disabled={adding} />
                 </View>
 
-                {detail.attribution && <Text style={styles.attribution}>{detail.attribution}</Text>}
+                {detail.attribution && !getExerciseRecording(detail.name) && <Text style={styles.attribution}>{detail.attribution}</Text>}
               </ScrollView>
             )}
           </View>
@@ -842,17 +846,11 @@ const createStyles = (theme: ThemePalette) => StyleSheet.create({
     letterSpacing: 1,
   },
   gifBox: {
-    alignItems: 'center',
     marginBottom: 16,
-    backgroundColor: theme.surface,
-    borderRadius: 12,
-    height: 220,
-    justifyContent: 'center',
-    overflow: 'hidden',
   },
   gif: {
     width: '100%',
-    height: '100%',
+    height: 220,
   },
   gifPlaceholder: {
     width: '100%',

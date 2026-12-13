@@ -3,6 +3,7 @@ import { BUNDLED_EXERCISE_MEDIA } from '../constants/bundledExerciseMedia';
 import { normalizeExerciseName } from '../constants/exerciseAliases';
 
 export type ExerciseMediaEntry = { id: string; name: string; gifPath: string; imagePath: string; attribution: string; kind: string };
+type Recording = { author: string; url: string; license?: string; licenseUrl?: string; changes?: string; notice?: string };
 export type ExerciseMediaCandidate = { key: string; source: number | { uri: string }; kind: 'gif' | 'thumbnail' };
 export const CATALOG_MEDIA_ORIGINS = [
   'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main',
@@ -16,6 +17,11 @@ for (const entry of manifest.entries) {
   if (entry.kind === 'catalog') byGifPath.set(entry.gifPath, entry);
 }
 const featured: Record<string, ExerciseMediaEntry> = manifest.featured;
+const recordings: Record<string, Recording> = manifest.recordings;
+
+export function getExerciseRecording(name: string): Recording | undefined {
+  return recordings[normalizeExerciseName(name)];
+}
 
 export function getExerciseMediaEntry(name: string): ExerciseMediaEntry | undefined {
   const key = normalizeExerciseName(name);
@@ -25,7 +31,8 @@ export function getExerciseMediaEntry(name: string): ExerciseMediaEntry | undefi
 export function mediaLinksForName(name: string, apiBaseUrl: string) {
   const entry = getExerciseMediaEntry(name);
   if (!entry) return undefined;
-  const base = entry.kind === 'original' ? `${apiBaseUrl.replace(/\/+$/, '')}/exercise-demos` : CATALOG_MEDIA_ORIGINS[0];
+  if (entry.kind === 'recorded') return { attribution: entry.attribution };
+  const base = entry.kind === 'catalog' ? CATALOG_MEDIA_ORIGINS[0] : `${apiBaseUrl.replace(/\/+$/, '')}/exercise-demos`;
   return { gifUrl: `${base}/${entry.gifPath}`, thumbnailUrl: `${base}/${entry.imagePath}`, attribution: entry.attribution };
 }
 
@@ -42,9 +49,9 @@ export function exerciseMediaCandidates({ name, gifUrl, thumbnailUrl, compact = 
     gifs.push({ key: `bundled:${name}:gif`, source: bundled.gif, kind: 'gif' });
     thumbnails.push({ key: `bundled:${name}:thumbnail`, source: bundled.thumbnail, kind: 'thumbnail' });
   }
-  // Never show an old unrelated demo in preference to an authored exact one.
+  // Bundled clips also keep an older API response from overriding reviewed media.
   if (!bundled) addUrl(gifs, gifUrl, 'gif');
-  addUrl(thumbnails, thumbnailUrl, 'thumbnail');
+  if (entry?.kind !== 'recorded') addUrl(thumbnails, thumbnailUrl, 'thumbnail');
   if (entry?.kind === 'catalog') {
     // Preserve a supplied variant when duplicate catalog names exist.
     const suppliedPath = gifUrl?.split('?')[0].match(/\/(videos\/[^/]+)$/)?.[1];
@@ -54,7 +61,7 @@ export function exerciseMediaCandidates({ name, gifUrl, thumbnailUrl, compact = 
       addUrl(gifs, `${origin}/${(exact ?? entry).gifPath}`, 'gif');
       addUrl(thumbnails, `${origin}/${(exact ?? entry).imagePath}`, 'thumbnail');
     }
-  } else if (entry && apiBaseUrl) {
+  } else if (entry?.kind === 'original' && apiBaseUrl) {
     const links = mediaLinksForName(name, apiBaseUrl)!;
     addUrl(gifs, links.gifUrl, 'gif'); addUrl(thumbnails, links.thumbnailUrl, 'thumbnail');
   }
