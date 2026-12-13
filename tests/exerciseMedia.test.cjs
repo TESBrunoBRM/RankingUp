@@ -1,21 +1,13 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { readFileSync } = require('node:fs');
-const vm = require('node:vm');
-const ts = require('typescript');
-const path = require('node:path');
+const { loadExerciseModules } = require('./helpers/loadExerciseModules.cjs');
 
 function loadService(client) {
-  const aliases = { exports: {} };
-  const compile = file => ts.transpileModule(readFileSync(path.join(__dirname, '..', file), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2021 } }).outputText;
-  vm.runInNewContext(compile('src/constants/exerciseAliases.ts'), { exports: aliases.exports });
-  const module = { exports: {} };
-  vm.runInNewContext(compile('src/services/exerciseApi.ts'), {
-    exports: module.exports,
-    require: name => name === '../constants/exerciseAliases' ? aliases.exports : name.endsWith('exercise-guides.json')
-      ? { default: require('../assets/data/exercise-guides.json') } : { rankingUpApiClient: client },
-  });
-  return module.exports.exerciseApi;
+  return loadExerciseModules({
+    './rankingUpApiClient': { rankingUpApiClient: client },
+    '../config/env': { appEnv: { apiProxyUrl: 'https://api.example.test' } },
+  })('src/services/exerciseApi.ts').exerciseApi;
 }
 const detail = name => ({ name, bodyPartLabel: 'Espalda', targetLabel: 'Dorsales', equipmentLabel: 'Polea', muscleGroupLabel: 'Espalda', instructions: 'Instrucciones completas', gifUrl: 'https://example.test/demo.gif', thumbnailUrl: 'https://example.test/thumb.jpg', attribution: 'Titular de derechos' });
 
@@ -56,7 +48,7 @@ test('every authored planner guide is immediately available offline, including n
     assert.equal((await service.getExerciseByName(guide.name)).instructions, guide.instructions);
   }
   assert.equal(service.getOfflineExercise('Flexiones pica').equipment, 'Peso corporal');
-  assert.equal(service.getOfflineExercise('Flexiones pica').gifUrl, undefined);
+  assert.match(service.getOfflineExercise('Flexiones pica').gifUrl, /exercise-demos\/pike-push-up.gif$/);
   assert.equal(service.getOfflineExercise('exercise that does not exist'), undefined);
 });
 

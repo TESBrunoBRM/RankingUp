@@ -1,7 +1,7 @@
 import { useThemePalette, useThemedStyles, type ThemePalette } from '../theme';
 import { SafetyNotice } from '../components/SafetyNotice';
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Alert, ActivityIndicator, Modal, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoute, useNavigation, useFocusEffect, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -13,6 +13,9 @@ import { Button } from '../components/Button';
 import { getErrorMessage } from '../utils/errors';
 import { rankingUpApiClient } from '../services/rankingUpApiClient';
 import { StrengthLevelBadge } from '../components/StrengthLevelBadge';
+import { ExerciseMedia } from '../components/ExerciseMedia';
+import { ExerciseReference } from '../components/ExerciseReference';
+import { prefetchExerciseDemonstrations } from '../services/exerciseMediaPrefetch';
 
 type WorkoutDetailRouteProp = RouteProp<AppStackParamList, 'WorkoutDetail'>;
 type WorkoutDetailNavigationProp = NativeStackNavigationProp<AppStackParamList, 'WorkoutDetail'>;
@@ -32,6 +35,7 @@ export default function WorkoutDetailScreen() {
   const [workout, setWorkout] = useState<Workout | null>(null);
   const [exercises, setExercises] = useState<EnrichedExercise[]>([]);
   const [loading, setLoading] = useState(true);
+  const [reference, setReference] = useState<EnrichedExercise | null>(null);
 
   const fetchData = useCallback(async () => {
     try {
@@ -43,6 +47,7 @@ export default function WorkoutDetailScreen() {
         workoutExerciseService.getWorkoutExercises(workoutId),
         rankingUpApiClient.getOwnProfile(),
       ]);
+      void prefetchExerciseDemonstrations(workoutExercises.map(we => we.exercise_id)).catch(() => undefined);
       
       // Una sola peticion para las fichas de todos los ejercicios de la rutina.
       await exerciseApi.primeExercises(workoutExercises.map((we) => we.exercise_id));
@@ -98,11 +103,9 @@ export default function WorkoutDetailScreen() {
 
   const renderItem = ({ item }: { item: EnrichedExercise }) => (
     <View style={styles.card}>
-      <View style={styles.avatarBox}>
-        <Text style={styles.avatarText}>
-           {item.exercise_id ? item.exercise_id.charAt(0).toUpperCase() : 'E'}
-        </Text>
-      </View>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Ver demostración de ${item.exercise_id}`} onPress={() => setReference(item)}>
+        <ExerciseMedia name={item.exercise_id} gifUrl={item.exerciseDetails?.gifUrl} thumbnailUrl={item.exerciseDetails?.thumbnailUrl} compact style={styles.avatarBox} />
+      </TouchableOpacity>
       
       <View style={styles.cardContent}>
         <Text style={styles.exerciseName} numberOfLines={2}>
@@ -119,6 +122,9 @@ export default function WorkoutDetailScreen() {
           <Text style={styles.statsLabel}> REPS</Text>
         </View>
         <Text style={styles.restText}>Descanso entre series: {item.rest_seconds ?? 90} s</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={() => setReference(item)} style={styles.demonstrationButton}>
+          <Text style={styles.demonstrationText}>Ver demostración</Text>
+        </TouchableOpacity>
         {item.currentStrength ? <View style={styles.rankRow}><StrengthLevelBadge level={item.currentStrength.level} /></View> : null}
       </View>
       <TouchableOpacity 
@@ -175,6 +181,19 @@ export default function WorkoutDetailScreen() {
           </View>
         </>
       )}
+      {reference ? <Modal visible animationType="slide" onRequestClose={() => setReference(null)}>
+        <SafeAreaView style={styles.container}>
+          <View style={styles.header}>
+            <TouchableOpacity accessibilityRole="button" onPress={() => setReference(null)} style={styles.backButton}>
+              <Text style={styles.backButtonText}>‹ CERRAR DEMOSTRACIÓN</Text>
+            </TouchableOpacity>
+          </View>
+          <ScrollView contentContainerStyle={styles.list}>
+            <Text style={[styles.exerciseName, { marginBottom: 16 }]}>{reference.exercise_id}</Text>
+            <ExerciseReference name={reference.exercise_id} exercise={reference.exerciseDetails ?? exerciseApi.getOfflineExercise(reference.exercise_id) ?? undefined} />
+          </ScrollView>
+        </SafeAreaView>
+      </Modal> : null}
     </SafeAreaView>
   );
 }
@@ -236,11 +255,8 @@ const createStyles = (theme: ThemePalette) => StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  avatarText: {
-    fontSize: 28,
-    color: theme.accent,
-    fontWeight: '900',
-  },
+  demonstrationButton: { minHeight: 44, justifyContent: 'center' },
+  demonstrationText: { color: theme.accent, fontSize: 13, fontWeight: '700' },
   cardContent: {
     flex: 1,
     marginLeft: 16,

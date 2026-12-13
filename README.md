@@ -276,18 +276,45 @@ Endpoints: `GET /v1/exercises` (búsqueda con filtros y paginación),
 `GET /v1/exercises/filters` (facetas con conteo), `GET /v1/exercises/:id`
 y `GET /v1/exercises/by-name?name=` (usado por las pantallas de rutina).
 
+Las 37 variantes del planificador tienen una asociación exacta a una demostración.
+Diez variantes incluyen GIF esquemáticos originales en `assets/exercise-demos/`,
+disponibles sin descargar medios; la API sirve los mismos archivos en
+`/exercise-demos/:archivo` para clientes anteriores. El resto utiliza los GIF del
+catálogo, con alternativa al mismo archivo en jsDelivr, caché en disco y reintento.
+Una imagen fija se identifica como tal si no carga ninguna animación. La ficha
+permite ampliar el GIF y pausarlo en Android/iOS; también está accesible desde
+«Ver demostración» en la rutina, antes de iniciar la sesión.
+
+Para añadir ejercicios al planificador, incorpora una asociación exacta o crea
+su demostración original. `pnpm media:sync` genera los manifiestos y
+`pnpm media:check` impide que falte una asociación o un GIF incluido en la app.
+`pnpm audit:media` comprueba por HTTP los 1.324 GIF del catálogo y valida su
+estructura, fotogramas y duración; deja el informe en `artifacts/exercise-media-audit/`.
+El control completo del 13-12-2026 comprobó 1.324 animaciones válidas, sin fallos.
+`pnpm audit:planner` verifica también la cobertura visual de cada ejercicio generado.
+
+Las animaciones propias se reproducen con `python scripts/render-exercise-demos.py`
+(requiere Pillow y Arial). El renderizador conserva la postura en los ejercicios
+isométricos, como la plancha. No son grabaciones de personas: son esquemas de
+movimiento acompañados por las instrucciones de técnica.
+
+En Render la API obtiene su origen de `RENDER_EXTERNAL_URL`; en otros hosts hay
+que definir `EXERCISE_ORIGINAL_MEDIA_BASE_URL=https://tu-api/exercise-demos`.
+Esta opción es independiente de la base del catálogo externo.
+
 ### ⚠️ Licencia de la media
 
 Los **datos** del dataset son MIT. Las **imágenes y GIF son © Gym visual** y el
 repositorio de origen los redistribuye con un permiso escrito propio:
-*clonar ese repositorio no te concede una licencia*. Este proyecto **no** copia
-los binarios: solo guarda la ruta relativa y la atribución, y compone la URL con
+*clonar ese repositorio no te concede una licencia*. Este proyecto **no** incluye
+esos binarios externos en el repositorio ni en el APK: guarda la ruta relativa y la atribución, y compone la URL con
 `EXERCISE_MEDIA_BASE_URL` (por defecto apunta al repositorio original).
 
 Antes de publicar la app revisa los
 [términos de Gym visual](https://gymvisual.com/content/3-terms-and-conditions-of-use)
 y, si hace falta, obtén tu licencia y apunta `EXERCISE_MEDIA_BASE_URL` a tu propia
 copia. La atribución se muestra en la ficha de cada ejercicio y debe mantenerse.
+Los diez GIF esquemáticos de RankingUp son originales y no utilizan esas imágenes.
 
 ---
 

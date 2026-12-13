@@ -1,6 +1,6 @@
 {
   "name": "rankingup",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "packageManager": "pnpm@11.7.0",
   "engines": {
     "node": "22.x"
@@ -14,7 +14,10 @@
     "typecheck": "tsc --noEmit",
     "guides:sync": "node scripts/sync-exercise-guides.cjs",
     "guides:check": "node scripts/sync-exercise-guides.cjs --check",
-    "test:auth": "node --experimental-strip-types --test tests/authCallback.test.ts tests/experience.test.ts tests/weightReminder.test.cjs tests/streakCalendar.test.ts tests/exerciseMedia.test.cjs",
+    "media:sync": "node scripts/sync-exercise-media.cjs",
+    "media:check": "node scripts/sync-exercise-media.cjs --check",
+    "audit:media": "node scripts/audit-exercise-media.cjs",
+    "test:auth": "node --experimental-strip-types --test tests/authCallback.test.ts tests/experience.test.ts tests/weightReminder.test.cjs tests/streakCalendar.test.ts tests/exerciseMedia.test.cjs tests/exerciseMediaSources.test.cjs",
     "test": "pnpm run test:auth && pnpm run test:api",
     "doctor": "npx --yes expo-doctor",
     "build:android:preview": "eas build --platform android --profile preview",

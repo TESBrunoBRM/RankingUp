@@ -4,9 +4,11 @@ import { Ionicons } from '@expo/vector-icons';
 import type { Exercise } from '../types';
 import { useThemePalette } from '../theme';
 import { ExerciseMedia } from './ExerciseMedia';
+import { getExerciseMediaEntry } from '../services/exerciseMediaSources';
 
 export function ExerciseReference({ name, exercise }: { name: string; exercise?: Exercise }) {
   const theme = useThemePalette();
+  const media = getExerciseMediaEntry(name);
   const steps = exercise?.steps?.filter(step => step.trim()) ?? [];
   const guide = steps.length ? steps : ((exercise?.instructions ?? '').match(/[^.!?]+[.!?]*/g) ?? []).map(step => step.trim()).filter(Boolean);
   return <View style={[styles.card, { borderColor: theme.border, backgroundColor: theme.surface }]}>
@@ -15,10 +17,8 @@ export function ExerciseReference({ name, exercise }: { name: string; exercise?:
       <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>GUÍA DE TÉCNICA</Text>
     </View>
     {exercise?.equipment ? <Text style={[styles.meta, { color: theme.muted }]}>Equipo: {exercise.equipment} · Zona: {exercise.muscle}</Text> : null}
-    {exercise?.gifUrl || exercise?.thumbnailUrl ? <>
-      <ExerciseMedia name={name} gifUrl={exercise.gifUrl} thumbnailUrl={exercise.thumbnailUrl} style={styles.media} />
-      {exercise.attribution ? <Text style={[styles.credit, { color: theme.muted }]}>{exercise.attribution}</Text> : null}
-    </> : null}
+    <ExerciseMedia name={name} gifUrl={exercise?.gifUrl} thumbnailUrl={exercise?.thumbnailUrl} style={styles.media} />
+    {exercise?.attribution || media?.attribution ? <Text style={[styles.credit, { color: theme.muted }]}>{exercise?.attribution ?? media?.attribution}</Text> : null}
     {guide.length ? <>
       <Text style={[styles.subtitle, { color: theme.text }]}>Cómo realizarlo</Text>
       {guide.map((step, index) => <View key={`${index}:${step}`} style={styles.step}>

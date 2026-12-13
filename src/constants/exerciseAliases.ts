@@ -17,6 +17,7 @@ export const EXERCISE_CATALOG_ALIASES: Record<string, string> = {
   'remo en polea sentado': 'cable seated row',
   'press inclinado en poleas': 'cable incline bench press',
   'curl femoral en maquina': 'lever lying leg curl',
+  'zancadas': 'forward lunge (male)',
   'dominadas en parque': 'pull-up',
   'peso muerto rumano con mancuernas': 'dumbbell romanian deadlift',
   'remo con mancuernas de pie': 'dumbbell bent over row',

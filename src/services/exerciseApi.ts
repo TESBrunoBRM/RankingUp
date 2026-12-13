@@ -2,11 +2,15 @@ import { CatalogExerciseDetail, Exercise } from '../types';
 import { rankingUpApiClient } from './rankingUpApiClient';
 import { catalogExerciseName, normalizeExerciseName } from '../constants/exerciseAliases';
 import offlineGuides from '../../assets/data/exercise-guides.json';
+import { appEnv } from '../config/env';
+import { mediaLinksForName } from './exerciseMediaSources';
 
 const normalize = normalizeExerciseName;
 const detailCache = new Map<string, Exercise>();
-const findFeatured = (name: string): Exercise | undefined =>
-  offlineGuides.find(exercise => normalize(exercise.name) === normalize(name));
+const findFeatured = (name: string): Exercise | undefined => {
+  const guide = offlineGuides.find(exercise => normalize(exercise.name) === normalize(name));
+  return guide ? { ...guide, ...mediaLinksForName(name, appEnv.apiProxyUrl) } : undefined;
+};
 
 const toExercise = (detail: CatalogExerciseDetail): Exercise => ({
   name: detail.name, type: detail.bodyPartLabel, muscle: detail.targetLabel,

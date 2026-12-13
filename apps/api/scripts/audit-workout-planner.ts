@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { FEATURED_EXERCISES } from '../src/domain/exercise-catalog';
 import { normalizeLabel } from '../src/domain/normalize';
+import { FEATURED_MEDIA } from '../src/exercises/exercise-media.generated';
 import { generateWorkoutPlan, inspectWorkoutPlan, WorkoutPlanInputError, type TrainingGoal, type WorkoutPlanInput } from '../src/domain/workout-plan.generator';
 
 const allMuscles = ['Pecho', 'Espalda', 'Hombros', 'Bíceps', 'Tríceps', 'Cuádriceps', 'Isquiosurales', 'Glúteos', 'Pantorrillas', 'Abdomen'];
@@ -30,7 +31,7 @@ const equipmentLabels: Record<string, string[]> = {
   'mancuernas y banco': ['dumbbell', 'bench'], 'banco o soporte firme': ['bench'],
 };
 const alsoNeedsBench = new Set(['Press de Banca', 'Press Inclinado con Mancuernas', 'dumbbell fly', 'dumbbell bench press', 'donkey calf raise']);
-const checks: Record<string, number> = { catalog: 0, guide: 0, equipment: 0, coverage: 0, duplicate: 0, duration: 0, prescription: 0, order: 0, days: 0, unexpected: 0 };
+const checks: Record<string, number> = { catalog: 0, guide: 0, animation: 0, equipment: 0, coverage: 0, duplicate: 0, duration: 0, prescription: 0, order: 0, days: 0, unexpected: 0 };
 const groups = new Map<string, { attempted: number; generated: number; rejected: number; failed: number }>();
 const failures: Array<{ input: WorkoutPlanInput; errors: string[] }> = [];
 const rejections: Array<{ input: WorkoutPlanInput; reason: string }> = [];
@@ -55,6 +56,8 @@ for (const [equipment, available] of Object.entries(equipmentProfiles)) {
           if (estimated > duration + 1e-9) { checks.duration++; errors.push('Independent duration check'); }
           for (const exercise of day.exercises) {
             decisions++;
+            const media = FEATURED_MEDIA[normalizeLabel(exercise.name)];
+            if (!media?.gifPath || !media.attribution) { checks.animation++; errors.push(`Missing animation: ${exercise.name}`); }
             if (!FEATURED_EXERCISES.some(item => item.name === exercise.name && item.instructions.trim().length > 20)) {
               checks.guide++; errors.push(`Missing offline guide: ${exercise.name}`);
             }

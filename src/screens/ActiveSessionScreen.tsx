@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ExerciseMedia } from '../components/ExerciseMedia';
 import { ExerciseReference } from '../components/ExerciseReference';
+import { prefetchExerciseDemonstrations } from '../services/exerciseMediaPrefetch';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Ionicons } from '@expo/vector-icons';
@@ -56,6 +57,7 @@ export default function ActiveSessionScreen() {
   useEffect(() => {
     let active = true;
     const hydrateDetails = async (rows: ExerciseRow[]) => {
+      void prefetchExerciseDemonstrations(rows.map(exercise => exercise.exercise_id)).catch(() => undefined);
       await exerciseApi.primeExercises(rows.map(exercise => exercise.exercise_id));
       const entries = await Promise.all(rows.map(async exercise => [exercise.exercise_id, await exerciseApi.getExerciseByName(exercise.exercise_id)] as const));
       const byName = new Map(entries);

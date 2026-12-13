@@ -12,6 +12,8 @@ import {
 } from '../domain/exercise-taxonomy';
 import { SupabaseRepository, type ExerciseCatalogRow } from '../supabase/supabase.repository';
 import type { SearchExercisesDto } from './dto/search-exercises.dto';
+import { normalizeLabel } from '../domain/normalize';
+import { CATALOG_MEDIA, FEATURED_MEDIA, type FeaturedMedia } from './exercise-media.generated';
 
 const DEFAULT_PAGE_SIZE = 30;
 const MAX_PAGE_SIZE = 60;
@@ -63,6 +65,17 @@ export class ExercisesService {
     return path ? `${this.mediaBaseUrl}/${path.replace(/^\/+/, '')}` : null;
   }
 
+  private originalMediaUrl(path: string): string {
+    const base = this.config.get<string>('EXERCISE_ORIGINAL_MEDIA_BASE_URL')
+      ?? `${this.config.get<string>('RENDER_EXTERNAL_URL') ?? `http://localhost:${this.config.get<number>('PORT') ?? 3001}`}/exercise-demos`;
+    return `${base.replace(/\/+$/, '')}/${path}`;
+  }
+
+  private mediaLinks(media: FeaturedMedia) {
+    const url = (path: string) => media.kind === 'original' ? this.originalMediaUrl(path) : this.toMediaUrl(path);
+    return { gifUrl: url(media.gifPath), thumbnailUrl: url(media.imagePath), attribution: media.attribution };
+  }
+
   /**
    * El texto va dentro de un filtro `like` de PostgREST, asi que fuera todo lo
    * que no sea alfanumerico: evita comodines y roturas del parser de filtros.
@@ -75,6 +88,8 @@ export class ExercisesService {
   }
 
   private toSummary(row: ExerciseCatalogRow): ExerciseSummary {
+    const media = FEATURED_MEDIA[normalizeLabel(row.name)] ?? CATALOG_MEDIA[row.id];
+    const links = media ? this.mediaLinks(media) : undefined;
     return {
       id: row.id,
       name: row.name,
@@ -84,8 +99,8 @@ export class ExercisesService {
       equipmentLabel: toSpanishEquipment(row.equipment),
       target: row.target ?? '',
       targetLabel: toSpanishTarget(row.target),
-      thumbnailUrl: this.toMediaUrl(row.image_path),
-      gifUrl: this.toMediaUrl(row.gif_path),
+      thumbnailUrl: links?.thumbnailUrl ?? this.toMediaUrl(row.image_path),
+      gifUrl: links?.gifUrl ?? this.toMediaUrl(row.gif_path),
     };
   }
 
@@ -132,7 +147,7 @@ export class ExercisesService {
       secondaryMuscleLabels: (row.secondary_muscles ?? []).map((muscle) => toSpanishMuscle(muscle)),
       instructions: row.instructions_es ?? row.instructions_en ?? '',
       steps: row.steps_es?.length ? row.steps_es : (row.steps_en ?? []),
-      attribution: row.attribution,
+      attribution: (FEATURED_MEDIA[normalizeLabel(row.name)] ?? CATALOG_MEDIA[row.id])?.attribution ?? row.attribution,
     };
   }
 
@@ -166,11 +181,13 @@ export class ExercisesService {
   }
 
   private featuredDetail(exercise: ExerciseRecord): ExerciseDetail {
+    const media = FEATURED_MEDIA[normalizeLabel(exercise.name)];
+    if (!media) throw new NotFoundException('Este ejercicio todavía no tiene una demostración asociada.');
     return { id: `featured:${exercise.name}`, name: exercise.name, bodyPart: exercise.muscle,
       bodyPartLabel: exercise.muscle, equipment: exercise.equipment, equipmentLabel: exercise.equipment,
       target: exercise.muscle, targetLabel: exercise.muscle, muscleGroupLabel: exercise.muscle,
       secondaryMuscleLabels: [], instructions: exercise.instructions, steps: [exercise.instructions],
-      thumbnailUrl: null, gifUrl: exercise.gifUrl ?? null, attribution: null };
+      ...this.mediaLinks(media) };
   }
 
   private async loadFacets() {

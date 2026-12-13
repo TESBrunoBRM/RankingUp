@@ -1,0 +1,12 @@
+[
+  { "name": "Hip thrust con barra", "slug": "barbell-hip-thrust", "equipment": "Barra y banco", "cue": "Espalda alta apoyada; eleva la cadera sin arquear la zona lumbar." },
+  { "name": "Remo con banda bajo los pies", "slug": "underfoot-band-row", "equipment": "Banda elastica", "cue": "Banda bajo ambos pies; lleva las manos hacia los costados." },
+  { "name": "Curl de bíceps con banda", "slug": "standing-band-curl", "equipment": "Banda elastica", "cue": "Pisa la banda; flexiona los codos sin balancear el tronco." },
+  { "name": "Sentadilla sin equipo", "slug": "bodyweight-squat", "equipment": "Peso corporal", "cue": "Talones apoyados; baja solo hasta una profundidad cómoda." },
+  { "name": "Puente con pasos de talones", "slug": "heel-walkout-bridge", "equipment": "Peso corporal", "cue": "Eleva la cadera, aleja y acerca los talones; después baja." },
+  { "name": "Ángeles invertidos en el suelo", "slug": "prone-reverse-snow-angel", "equipment": "Peso corporal", "cue": "Boca abajo; dibuja un arco con los brazos sin arquear la espalda." },
+  { "name": "Curl de bíceps con autorresistencia", "slug": "self-resisted-biceps-curl", "equipment": "Peso corporal", "cue": "La otra mano opone resistencia suave al flexionar y bajar." },
+  { "name": "Flexiones pica", "slug": "pike-push-up", "equipment": "Peso corporal", "cue": "Cadera elevada; flexiona y extiende codos sin apoyar la cabeza." },
+  { "name": "Press Militar", "slug": "standing-barbell-press", "equipment": "Barra", "cue": "Abdomen firme; empuja la barra por encima de la cabeza." },
+  { "name": "Plancha", "slug": "forearm-plank", "equipment": "Peso corporal", "cue": "Mantén la alineación sobre antebrazos y pies; respira." }
+]

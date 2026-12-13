@@ -9,6 +9,7 @@ import helmet from 'helmet';
 import { join } from 'path';
 import { AppModule } from './app.module';
 import { configureAdminWeb } from './admin/admin-web';
+import { configureExerciseMediaWeb } from './exercises/exercise-media.web';
 
 /**
  * Ningun payload legitimo de la API se acerca a esto. El limite corta los
@@ -92,6 +93,7 @@ async function bootstrap() {
   });
 
   configureAdminWeb(app, config);
+  configureExerciseMediaWeb(app);
   app.useStaticAssets(join(__dirname, '..', 'public'));
 
   app.useGlobalPipes(new ValidationPipe({
