@@ -1,5 +1,7 @@
 # Demostraciones y racha: verificación de 1.4.1
 
+> Registro histórico. La cobertura de animaciones del planificador se completó en [1.4.3](exercise-media-1.4.3.md).
+
 ## Cambios
 
 - Calendario de racha con siete columnas fijas, lunes a domingo, números de día, rango de fechas, estado activo, indicador de hoy y leyenda. Los días vacíos mantienen su posición. Fechas civiles calculadas con UTC para no desplazarlas por cambio de mes u horario de verano.
