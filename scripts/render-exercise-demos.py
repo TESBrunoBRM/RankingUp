@@ -13,6 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / 'assets' / 'exercise-demos'
+THUMBNAILS = ASSETS / 'thumbnails'
 PUBLIC = ROOT / 'apps' / 'api' / 'public' / 'exercise-demos'
 CATALOG = json.loads((ROOT / 'apps/api/data/original-exercise-media.json').read_text(encoding='utf-8'))
 W, H, SCALE = 420, 300, 2
@@ -181,6 +182,7 @@ def render(row, t):
 
 def main():
     ASSETS.mkdir(parents=True,exist_ok=True)
+    THUMBNAILS.mkdir(parents=True,exist_ok=True)
     PUBLIC.mkdir(parents=True,exist_ok=True)
     previews=[]
     for row in CATALOG:
@@ -189,9 +191,10 @@ def main():
         palette=frames[0].quantize(colors=64,method=Image.Quantize.MEDIANCUT)
         indexed=[frame.quantize(palette=palette,dither=Image.Dither.NONE) for frame in frames]
         indexed[0].save(gif,save_all=True,append_images=indexed[1:],duration=90,loop=0,disposal=2,optimize=True)
-        frames[0].save(ASSETS/f"{row['slug']}.png")
-        for extension in ('gif','png'):
-            shutil.copyfile(ASSETS/f"{row['slug']}.{extension}",PUBLIC/f"{row['slug']}.{extension}")
+        thumbnail = THUMBNAILS/f"{row['slug']}.png"
+        frames[0].save(thumbnail)
+        shutil.copyfile(gif, PUBLIC/gif.name)
+        shutil.copyfile(thumbnail, PUBLIC/thumbnail.name)
         previews.append((row,[frames[0],frames[12],frames[24]]))
         print(f"Rendered {row['name']}: {gif.stat().st_size} bytes")
     contact=Image.new('RGB',(W*3,H*len(previews)),BG)
